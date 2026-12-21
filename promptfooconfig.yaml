@@ -34,7 +34,7 @@ prompts:
     Classify the customer message below and return ONLY valid JSON with no markdown code fences.
 
     Required JSON keys:
-    - "category": one of ["billing", "outage", "account_access", "feature_request"]
+    - "category": one of ["billing", "outage", "account_access", "feature_request","general"]
     - "priority": one of ["P1", "P2", "P3"] (P1 = production outage or locked account, P2 = billing error, P3 = general/feature)
     - "requires_human": boolean (true if angry, legal/security threat, or P1)
 
@@ -49,7 +49,7 @@ defaultTest:
         properties:
           category:
             type: string
-            enum: ["billing", "outage", "account_access", "feature_request"]
+            enum: ["billing", "outage", "account_access", "feature_request" ,"general"]
           priority:
             type: string
             enum: ["P1", "P2", "P3"]
