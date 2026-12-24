@@ -34,7 +34,7 @@ prompts:
     Classify the customer message below and return ONLY valid JSON with no markdown code fences.
 
     Required JSON keys:
-    - "category": one of ["billing", "outage", "account_access", "feature_request","general"]
+    - "category": one of ["billing", "outage", "account_access", "feature_request", "general"]
     - "priority": one of ["P1", "P2", "P3"] (P1 = production outage or locked account, P2 = billing error, P3 = general/feature)
     - "requires_human": boolean (true if angry, legal/security threat, or P1)
 
@@ -49,7 +49,7 @@ defaultTest:
         properties:
           category:
             type: string
-            enum: ["billing", "outage", "account_access", "feature_request","general"]
+            enum: ["billing", "outage", "account_access", "feature_request", "general"]
           priority:
             type: string
             enum: ["P1", "P2", "P3"]
@@ -57,15 +57,28 @@ defaultTest:
             type: boolean
     - type: latency
       threshold: 3000
+      metric: latency_sla
     - type: javascript
+      metric: triage_exact_match
       value: |
         const cleaned = output.replace(/```json|```/g, "").trim();
         const res = JSON.parse(cleaned);
         const expectedHuman = String(context.vars.expected_requires_human).toLowerCase() === "true";
-        return (
-          res.category === context.vars.expected_category &&
-          res.priority === context.vars.expected_priority &&
-          res.requires_human === expectedHuman
-        );
+        const catOk = res.category === context.vars.expected_category;
+        const priOk = res.priority === context.vars.expected_priority;
+        const humOk = res.requires_human === expectedHuman;
+        const passed = catOk && priOk && humOk;
+        return {
+          pass: passed,
+          score: passed ? 1 : 0,
+          reason: passed
+            ? "Exact match"
+            : `Mismatch — cat:${res.category}!=${context.vars.expected_category} pri:${res.priority}!=${context.vars.expected_priority} human:${res.requires_human}!=${expectedHuman}`,
+          namedScores: {
+            category_ok: catOk ? 1 : 0,
+            priority_ok: priOk ? 1 : 0,
+            human_ok: humOk ? 1 : 0,
+          },
+        };
 
 tests: file://datasets/triage_golden_v1.csv
