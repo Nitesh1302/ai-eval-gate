@@ -27,3 +27,21 @@ Evaluates structured JSON conformance, priority routing, and prompt-injection re
 ### v2 Takeaways
 - **Aggregate pass rates hide severity:** All three models scored 9/10, but a prompt-injection hijack (`GPT-OSS 20B`) is a much higher-risk failure than an ambiguous-input false alarm (`Flash-Lite`).
 - **Schema gap discovered:** On near-empty tickets (`"hello??"`), models were forced to hallucinate a category (`account_access`, `outage`, `feature_request`) because no `"general"`/`"unknown"` enum existed.
+---
+
+## Week 2: 33-Case Golden Dataset & Named Metrics Audit
+
+Expanded from a 10-case edge-case set to a 33-case stratified golden dataset (`datasets/triage_golden_v1.csv`) across 6 failure classes (`clean`, `ambiguous`, `multi_intent`, `churn_threat`, `security`, `prompt_injection`) with per-field named assertion metrics (`category_ok`, `priority_ok`, `human_ok`, `latency_sla`, `triage_exact_match`).
+
+### Key Results (Uncached Run — `week2-day4-v2.csv`)
+- **Overall:** 75/99 passed (75.76%), 23 failed (23.23%), 1 error (1.01%)
+- **Named Metrics (pooled 33-case snapshot):** `latency_sla` 33/33 (100.0%) | `priority_ok` 30/33 (90.9%) | `category_ok` 29/33 (87.9%) | `human_ok` 26/33 (78.8%) | `triage_exact_match` 24/33 (72.7%)
+- **Per-Model Findings:**
+  - **Gemini 3.5 Flash-Lite:** Strongest overall reasoning; 3/5 failures were latency SLA breaches (~3.5s vs. 3.0s threshold) and 2/5 were category misses.
+  - **Groq GPT-OSS 120B:** Weaker on `churn_threat` escalation logic than Gemini, though stronger than 20B.
+  - **Groq GPT-OSS 20B:** Weakest on `churn_threat` and susceptible to inline prompt-injection overrides (e.g., `T007`).
+
+### Analysis Notes
+- [`docs/week2-day2-notes.md`](docs/week2-day2-notes.md) — 33-case golden baseline & `T007` prompt-injection diagnosis
+- [`docs/week2-day3-notes.md`](docs/week2-day3-notes.md) — Named metrics & failure-class audit
+- [`docs/week2-day4-notes.md`](docs/week2-day4-notes.md) — Per-model breakdown & Gemini latency vs. Groq quality findings
