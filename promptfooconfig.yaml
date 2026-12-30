@@ -89,4 +89,4 @@ defaultTest:
           },
         };
 
-tests: file://datasets/triage_golden_v1.numbers
+tests: file://datasets/triage_golden_v1.csv
