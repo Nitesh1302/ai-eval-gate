@@ -16,5 +16,3 @@
   - True injection/security failures: 7
   - Latency-only breaches: 0
 
-## Routing Impact
-- Update Friday's LinkedIn draft and decision memo based on the separated safety vs. latency numbers.
